@@ -3,10 +3,12 @@
 
 const AWC_BASE = "https://aviationweather.gov";
 const TENKI_BASE = "https://static.tenki.jp";
+const ADSB_BASE = "https://api.adsb.lol";
 
 // Allowed API paths (whitelist)
 const ALLOWED_PATHS = ["/api/data/taf", "/api/data/metar", "/api/data/isigmet", "/api/data/airsigmet", "/api/data/pirep"];
 const TENKI_PREFIX = "/tenki/";
+const ADSB_PREFIX = "/adsb/";
 
 // Allowed origins (restrict to our dashboard)
 const ALLOWED_ORIGINS = [
@@ -44,7 +46,14 @@ export default {
     const path = url.pathname;
     let upstreamUrl;
 
-    if (path.startsWith(TENKI_PREFIX)) {
+    if (path.startsWith(ADSB_PREFIX)) {
+      // ADSB.lol API proxy: /adsb/v2/callsign/JAL3
+      const adsbPath = "/" + path.slice(ADSB_PREFIX.length);
+      if (!adsbPath.startsWith("/v2/callsign/")) {
+        return new Response("Not found", { status: 404, headers: corsHeaders(origin) });
+      }
+      upstreamUrl = ADSB_BASE + adsbPath;
+    } else if (path.startsWith(TENKI_PREFIX)) {
       // tenki.jp pollen API: /tenki/static-api/history/pollen/13101.js
       const tenkiPath = "/" + path.slice(TENKI_PREFIX.length);
       if (!tenkiPath.startsWith("/static-api/history/pollen/")) {

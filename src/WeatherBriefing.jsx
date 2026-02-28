@@ -1481,7 +1481,7 @@ const ROUTE_AIRPORTS = {
   RJTT: { lat: 35.5494, lon: 139.7798, label: "HND" },
   KJFK: { lat: 40.6413, lon: -73.7781, label: "JFK" },
 };
-const ADSB_API = "/adsb-api/v2/callsign";
+const ADSB_API = import.meta.env.DEV ? "/adsb-api/v2/callsign" : `${CF_WORKER}/adsb/v2/callsign`;
 const JAL_REFRESH_MS = 30000;
 
 function calcETA(lat, lon, destIcao, gsKt) {
